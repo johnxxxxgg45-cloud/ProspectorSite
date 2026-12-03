@@ -1,6 +1,6 @@
 # ProspectorSite
 
-Aplicativo Next.js (App Router) para encontrar estabelecimentos locais sem website cadastrado no OpenStreetMap e preparar uma primeira abordagem comercial.
+Aplicativo Next.js (App Router) para encontrar estabelecimentos locais e preparar uma primeira abordagem comercial.
 
 ## Requisitos
 - Node.js 20.9+
@@ -9,6 +9,20 @@ Aplicativo Next.js (App Router) para encontrar estabelecimentos locais sem websi
 ## Instalação e execução
 ```bash
 npm install
+```
+
+Configure a chave do Google Places API (New) somente no ambiente do servidor:
+
+```bash
+# .env.local
+GOOGLE_PLACES_API_KEY=sua_chave
+```
+
+No Netlify, defina `GOOGLE_PLACES_API_KEY` nas variáveis de ambiente do site e habilite a Places API (New) no projeto Google Cloud associado. Não use prefixo `NEXT_PUBLIC_` nem inclua a chave no código-fonte.
+
+Depois, execute:
+
+```bash
 npm run dev
 ```
 Abra http://localhost:3000.
@@ -20,18 +34,19 @@ npm start
 ```
 
 ## Como funciona
-- O endpoint `/api/search` consulta o Nominatim para localizar a cidade e a Overpass API para buscar estabelecimentos dentro do bounding box retornado.
-- São exibidos objetos com nome e coordenadas que não tenham `website`, `contact:website`, `url` ou `contact:url` cadastrados.
+- O endpoint `/api/search` envia o nome ou nicho e a cidade à busca textual oficial do Google Places API (New).
+- Cada busca solicita no máximo 20 estabelecimentos e retorna, quando disponível, nome, endereço, telefone, site, avaliação, quantidade de avaliações, coordenadas e link do Google Maps.
+- Resultados sem site listado continuam identificados para prospecção; a ausência de um site no Google Places não prova que o negócio não tenha site.
 - O botão **Gerar Site + Roteiro** cria uma landing page HTML de demonstração, permite visualizá-la/baixá-la e gera um texto de primeiro contato.
-- O botão do WhatsApp usa o telefone público cadastrado no OSM.
+- O botão do WhatsApp usa o telefone fornecido pelo Google Places.
 
 ## Observações importantes
-- Nominatim e Overpass são serviços públicos, sem chave de API, mas têm limites de uso e podem ficar indisponíveis. Evite buscas automatizadas em grande volume; implemente cache/filas e um proxy próprio se for escalar.
-- A ausência de website no OpenStreetMap **não prova** que a empresa não tenha site. Os dados podem estar incompletos ou desatualizados.
+- A Places API exige chave e tem limites/quota definidos no Google Cloud. A aplicação limita cada resposta a 20 resultados e mostra erros seguros quando a configuração, quota ou serviço estiverem indisponíveis.
+- Restrinja a chave no Google Cloud à Places API (New), configure cotas/alertas de uso e mantenha-a somente nas variáveis de ambiente do servidor.
 - Telefone e endereço podem não estar cadastrados. O WhatsApp só é exibido como ação quando existe telefone.
-- A busca depende das tags OSM. Para nichos pouco padronizados, use um termo mais comum ou amplie o mapeamento em `app/api/search/route.ts`.
+- Cada resultado pode ser aberto no Google Maps ou usado como destino de uma rota no Maps.
 - O modelo de site gerado é um ponto de partida e deve ser revisado, preenchido com serviços/fotos reais e aprovado pelo estabelecimento antes de publicação.
-- Respeite os termos de uso e a política de uso dos serviços OpenStreetMap/Nominatim/Overpass.
+- Respeite os termos de uso e as políticas da Google Maps Platform ao usar e exibir os dados.
 
 ## Gerador de landing pages por nicho
 
